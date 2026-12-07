@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>셰이더 입문 1: 맞으면 하얗게 번쩍이는 적 | Godot 중급 45</title>
-<meta name="description" content="셰이더를 처음 써서, 총알에 맞은 적이 하얗게 번쩍이게 만듭니다. ShaderMaterial과 셰이더 파일을 만들고, fragment 함수에서 COLOR를 흰색과 섞습니다. uniform으로 섞는 정도를 받아 코드에서 Tween으로 바꾸고, 여러 적이 같이 번쩍이지 않게 Local to Scene을 켭니다.">
+<meta name="description" content="셰이더를 처음 써서, 총알에 맞은 3D 적이 하얗게 번쩍이게 만듭니다. ShaderMaterial과 셰이더 파일을 만들고, fragment 함수에서 ALBEDO로 표면의 색을 정합니다. uniform으로 받은 값을 EMISSION에 넣어 코드에서 Tween으로 바꾸고, 여러 적이 같이 번쩍이지 않게 Local to Scene을 켭니다.">
 <style>
 :root { --bg: #f6f7fa; --card: #ffffff; --text: #171b24; --muted: #5b6577; --rule: #e1e5ec; --accent: #9a6c00; --button: #171b24; --button-text: #ffffff; --code: #eef1f6; }
 @media (prefers-color-scheme: dark) {
@@ -43,7 +43,7 @@ footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--rule);
     <p>Godot 중급 45</p>
   </header>
   <p><img class="hero" src="thumb.jpg" width="1280" height="720" alt=""></p>
-  <p>셰이더를 처음 써서, 총알에 맞은 적이 하얗게 번쩍이게 만듭니다.<br>ShaderMaterial과 셰이더 파일을 만들고, fragment 함수에서 COLOR를 흰색과 섞습니다. uniform으로 섞는 정도를 받아 코드에서 Tween으로 바꾸고, 여러 적이 같이 번쩍이지 않게 Local to Scene을 켭니다.</p>
+  <p>셰이더를 처음 써서, 총알에 맞은 3D 적이 하얗게 번쩍이게 만듭니다.<br>ShaderMaterial과 셰이더 파일을 만들고, fragment 함수에서 ALBEDO로 표면의 색을 정합니다. uniform으로 받은 값을 EMISSION에 넣어 코드에서 Tween으로 바꾸고, 여러 적이 같이 번쩍이지 않게 Local to Scene을 켭니다.</p>
   <div class="links">
     <a class="button" href="045-start.zip" download>시작 프로젝트 받기 (.zip)</a>
     <span class="soon">영상은 곧 공개됩니다</span>
@@ -55,7 +55,7 @@ footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--rule);
     <li>압축을 푼 폴더 안의 <code>project.godot</code>을 고릅니다.</li>
     <li>에디터가 열리면 영상을 처음부터 따라 합니다.</li>
   </ol>
-  <p><b>시작 프로젝트</b>는 영상이 시작할 때의 상태입니다. 영상에서 쓰는 그림과 미리 만들어 둔 씬이 들어 있어서, 이것을 열면 영상을 그대로 따라 할 수 있습니다. 슬라임 둘이 있는 2D 무대와, 마우스를 누르면 그쪽으로 총알을 쏘는 코드가 들어 있습니다. 셰이더를 만들고, 맞으면 번쩍이게 하는 것은 영상에서 직접 합니다.</p>
+  <p><b>시작 프로젝트</b>는 영상이 시작할 때의 상태입니다. 영상에서 쓰는 그림과 미리 만들어 둔 씬이 들어 있어서, 이것을 열면 영상을 그대로 따라 할 수 있습니다. 로봇과 슬라임 둘이 있는 3D 무대와, 마우스를 누르면 그쪽으로 총알을 쏘는 코드가 들어 있습니다. 셰이더를 만들고, 맞으면 번쩍이게 하는 것은 영상에서 직접 합니다.</p>
 
 
   <footer>Godot화는 Godot 재단과 관계없는 비공식 채널입니다. 기준 버전: Godot 4.7.2</footer>
