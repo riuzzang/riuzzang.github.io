@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>드로우 콜, 컬링, LOD: 같은 장면을 훨씬 가볍게 그리기 | Godot 고급 78</title>
+<meta name="description" content="나무 4000그루가 있는 숲을, 보이는 모습은 그대로 두고 가볍게 그립니다. 가시 범위(visibility range)로 안개 너머의 나무를 그리지 않아 그리는 물체를 10분의 1로 줄이고, 거리에 따라 자세한 나무와 단순한 나무를 바꿔 그리는 LOD로 삼각형을 350만 개에서 7만 개로 줄입니다. 메시와 재질이 같은 물체를 엔진이 묶어 그리는 것도 함께 봅니다.">
+<style>
+:root { --bg: #f6f7fa; --card: #ffffff; --text: #171b24; --muted: #5b6577; --rule: #e1e5ec; --accent: #9a6c00; --button: #171b24; --button-text: #ffffff; --code: #eef1f6; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #0b0f16; --card: #141a24; --text: #e7ebf2; --muted: #9aa5b8; --rule: #232b38; --accent: #ffd54d; --button: #ffd54d; --button-text: #171b24; --code: #0f141d; }
+}
+* { box-sizing: border-box; }
+img { max-width: 100%; height: auto; }
+html, body { overflow-x: hidden; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.7 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans KR", sans-serif; word-break: keep-all; }
+main { max-width: 760px; margin: 0 auto; padding: 48px 16px 64px; }
+header h1 { font-size: 2rem; margin: 0; letter-spacing: -0.01em; }
+header p { color: var(--muted); margin: 4px 0 0; }
+h2 { font-size: 1.15rem; margin: 36px 0 12px; }
+.ep { display: flex; gap: 16px; background: var(--card); border: 1px solid var(--rule); border-radius: 14px; padding: 14px; align-items: flex-start; }
+.ep + .ep { margin-top: 14px; }
+.ep img { width: 200px; flex: none; border-radius: 8px; display: block; }
+.ep > div { min-width: 0; flex: 1; }
+.ep h3 { margin: 0 0 4px; font-size: 1.05rem; }
+.ep p { margin: 0 0 10px; color: var(--muted); font-size: 0.95rem; }
+.links { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.button { display: inline-block; padding: 8px 14px; border-radius: 8px; background: var(--button); color: var(--button-text); text-decoration: none; font-weight: 600; }
+.soon { color: var(--muted); font-size: 0.9rem; }
+a { color: var(--accent); }
+pre { background: var(--code); border: 1px solid var(--rule); border-radius: 10px; padding: 14px; overflow-x: auto; font: 13px/1.55 ui-monospace, "Cascadia Mono", Consolas, monospace; tab-size: 4; }
+ol { padding-left: 1.3em; }
+.hero { border-radius: 14px; border: 1px solid var(--rule); display: block; }
+footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--rule); color: var(--muted); font-size: 0.9rem; }
+@media (max-width: 520px) { .ep { flex-direction: column; } .ep img { width: 100%; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <p><a href="../">← Godot화 편 목록</a></p>
+    <h1>드로우 콜, 컬링, LOD: 같은 장면을 훨씬 가볍게 그리기</h1>
+    <p>Godot 고급 78</p>
+  </header>
+  <p><img class="hero" src="thumb.jpg" width="1280" height="720" alt=""></p>
+  <p>나무 4000그루가 있는 숲을, 보이는 모습은 그대로 두고 가볍게 그립니다.<br>가시 범위(visibility range)로 안개 너머의 나무를 그리지 않아 그리는 물체를 10분의 1로 줄이고, 거리에 따라 자세한 나무와 단순한 나무를 바꿔 그리는 LOD로 삼각형을 350만 개에서 7만 개로 줄입니다. 메시와 재질이 같은 물체를 엔진이 묶어 그리는 것도 함께 봅니다.</p>
+  <div class="links">
+    <a class="button" href="078-start.zip" download>시작 프로젝트 받기 (.zip)</a>
+    <span class="soon">영상은 곧 공개됩니다</span>
+  </div>
+  <h2>여는 방법</h2>
+  <ol>
+    <li>받은 파일의 압축을 풉니다.</li>
+    <li>Godot 4.7.2을 켜고, 프로젝트 매니저에서 "가져오기"를 누릅니다.</li>
+    <li>압축을 푼 폴더 안의 <code>project.godot</code>을 고릅니다.</li>
+    <li>에디터가 열리면 영상을 처음부터 따라 합니다.</li>
+  </ol>
+  <p><b>시작 프로젝트</b>는 영상이 시작할 때의 상태입니다. 영상에서 쓰는 그림과 미리 만들어 둔 씬이 들어 있어서, 이것을 열면 영상을 그대로 따라 할 수 있습니다. 새 프로젝트입니다. 안개 낀 숲 씬(main.tscn), 나무 4000그루를 심고 그리는 물체 수·그리는 횟수·삼각형 수를 적는 main.gd, 자세한 나무(Detail)와 숨겨 둔 단순한 나무(Simple)가 든 나무 씬(tree.tscn)이 들어 있습니다. 가시 범위와 LOD를 정하는 네 줄(tree.gd)은 영상에서 직접 씁니다. 숫자는 카메라가 도는 동안 조금씩 바뀝니다.</p>
+
+
+  <footer>Godot화는 Godot 재단과 관계없는 비공식 채널입니다. 기준 버전: Godot 4.7.2</footer>
+</main>
+</body>
+</html>
