@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GDExtension 2: GDScript와 C++ 속도 비교 | Godot 최고난도 87</title>
+<meta name="description" content="같은 계산을 GDScript와 C++로 해서, 걸린 시간을 막대 두 개로 비교합니다. 50만보다 작은 소수를 세는 함수를 두 가지로 쓰고, Time.get_ticks_msec 으로 똑같이 잽니다. 답은 같고, 시간은 수십 배 차이가 납니다.  재 본 값 (녹화하지 않을 때) - 50만까지: GDScript 1154밀리초, C++ 32밀리초 (36배쯤) - 200만까지: GDScript 7978밀리초, C++ 228밀리초 (35배쯤) - 영상에서는 화면을 녹화하느라 GDScript 쪽이 1.5초쯤으로 나옵니다. 컴퓨터마다 값이 다릅니다.  알아 둘 점 - 차이가 큰 것은 숫자 계산만 되풀이하는 코드입니다. 엔진 기능을 부르는 일이 대부분인 코드는 C++로 옮겨도 거의 빨라지지 않습니다. - C++ 빌드에 필요한 것(컴파일러, SCons, godot-cpp)은 86편과 같습니다.">
+<style>
+:root { --bg: #f6f7fa; --card: #ffffff; --text: #171b24; --muted: #5b6577; --rule: #e1e5ec; --accent: #9a6c00; --button: #171b24; --button-text: #ffffff; --code: #eef1f6; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #0b0f16; --card: #141a24; --text: #e7ebf2; --muted: #9aa5b8; --rule: #232b38; --accent: #ffd54d; --button: #ffd54d; --button-text: #171b24; --code: #0f141d; }
+}
+* { box-sizing: border-box; }
+img { max-width: 100%; height: auto; }
+html, body { overflow-x: hidden; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.7 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans KR", sans-serif; word-break: keep-all; }
+main { max-width: 760px; margin: 0 auto; padding: 48px 16px 64px; }
+header h1 { font-size: 2rem; margin: 0; letter-spacing: -0.01em; }
+header p { color: var(--muted); margin: 4px 0 0; }
+h2 { font-size: 1.15rem; margin: 36px 0 12px; }
+.ep { display: flex; gap: 16px; background: var(--card); border: 1px solid var(--rule); border-radius: 14px; padding: 14px; align-items: flex-start; }
+.ep + .ep { margin-top: 14px; }
+.ep img { width: 200px; flex: none; border-radius: 8px; display: block; }
+.ep > div { min-width: 0; flex: 1; }
+.ep h3 { margin: 0 0 4px; font-size: 1.05rem; }
+.ep p { margin: 0 0 10px; color: var(--muted); font-size: 0.95rem; }
+.links { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.button { display: inline-block; padding: 8px 14px; border-radius: 8px; background: var(--button); color: var(--button-text); text-decoration: none; font-weight: 600; }
+.soon { color: var(--muted); font-size: 0.9rem; }
+a { color: var(--accent); }
+pre { background: var(--code); border: 1px solid var(--rule); border-radius: 10px; padding: 14px; overflow-x: auto; font: 13px/1.55 ui-monospace, "Cascadia Mono", Consolas, monospace; tab-size: 4; }
+ol { padding-left: 1.3em; }
+.hero { border-radius: 14px; border: 1px solid var(--rule); display: block; }
+footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--rule); color: var(--muted); font-size: 0.9rem; }
+@media (max-width: 520px) { .ep { flex-direction: column; } .ep img { width: 100%; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <p><a href="../">← Godot화 편 목록</a></p>
+    <h1>GDExtension 2: GDScript와 C++ 속도 비교</h1>
+    <p>Godot 최고난도 87</p>
+  </header>
+  <p><img class="hero" src="thumb.jpg" width="1280" height="720" alt=""></p>
+  <p>같은 계산을 GDScript와 C++로 해서, 걸린 시간을 막대 두 개로 비교합니다.<br>50만보다 작은 소수를 세는 함수를 두 가지로 쓰고, Time.get_ticks_msec 으로 똑같이 잽니다. 답은 같고, 시간은 수십 배 차이가 납니다.<br><br>재 본 값 (녹화하지 않을 때)<br>- 50만까지: GDScript 1154밀리초, C++ 32밀리초 (36배쯤)<br>- 200만까지: GDScript 7978밀리초, C++ 228밀리초 (35배쯤)<br>- 영상에서는 화면을 녹화하느라 GDScript 쪽이 1.5초쯤으로 나옵니다. 컴퓨터마다 값이 다릅니다.<br><br>알아 둘 점<br>- 차이가 큰 것은 숫자 계산만 되풀이하는 코드입니다. 엔진 기능을 부르는 일이 대부분인 코드는 C++로 옮겨도 거의 빨라지지 않습니다.<br>- C++ 빌드에 필요한 것(컴파일러, SCons, godot-cpp)은 86편과 같습니다.</p>
+  <div class="links">
+    <a class="button" href="087-start.zip" download>시작 프로젝트 받기 (.zip)</a>
+    <span class="soon">영상은 곧 공개됩니다</span>
+  </div>
+  <h2>여는 방법</h2>
+  <ol>
+    <li>받은 파일의 압축을 풉니다.</li>
+    <li>Godot 4.7.2을 켜고, 프로젝트 매니저에서 "가져오기"를 누릅니다.</li>
+    <li>압축을 푼 폴더 안의 <code>project.godot</code>을 고릅니다.</li>
+    <li>에디터가 열리면 영상을 처음부터 따라 합니다.</li>
+  </ol>
+  <p><b>시작 프로젝트</b>는 영상이 시작할 때의 상태입니다. 영상에서 쓰는 그림과 미리 만들어 둔 씬이 들어 있어서, 이것을 열면 영상을 그대로 따라 할 수 있습니다. 새 프로젝트입니다. GDScript 로 쓴 계산과 막대 그리기(main_base.gd), GDScript 쪽만 재는 main.gd, 같은 계산을 하는 C++ 소스(src 폴더의 Bench 클래스), SConstruct, bin/bench.gdextension 이 들어 있습니다. C++ 쪽을 재는 네 줄은 영상에서 씁니다. godot-cpp 와 빌드 도구는 각자 설치해야 하고, 빌드하기 전에는 Bench 클래스가 없습니다.</p>
+
+
+  <footer>Godot화는 Godot 재단과 관계없는 비공식 채널입니다. 기준 버전: Godot 4.7.2</footer>
+</main>
+</body>
+</html>
