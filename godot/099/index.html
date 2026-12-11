@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>엔진 고치기: 틀린 곳을 찾아 고치고 커밋하기 | Godot 최고난도 99</title>
+<meta name="description" content="Godot 의 도움말에 틀린 예제가 하나 있습니다. String.uri_encode 의 예제에 적힌 결과는 Godot%20Engine%3%docs 인데, 실제로 돌리면 Godot%20Engine%3Adocs 가 나옵니다 (콜론은 %3A 입니다). 엔진 소스에서 그 줄을 찾아 고치고, 다시 빌드해서 확인하고, 커밋합니다.  순서 1. 문제를 보여 주는 작은 예제를 만든다: 문서에 적힌 결과와 실제 결과를 나란히 적는 씬 (check.gd). 2. 원본을 찾는다: git grep -c &quot;%3%docs&quot; doc/classes. 도움말의 원본은 doc/classes 의 XML 파일입니다. String.xml 과 StringName.xml 에 네 줄씩 있습니다. 3. 고친다: 두 파일에서 %3%docs 를 %3Adocs 로 모두 바꿉니다. 4. 같은 예제로 확인한다. 엔진을 다시 빌드하면(scons platform=windows) 에디터의 도움말에도 고친 내용이 들어갑니다. 5. 커밋한다: git switch -c fix-uri-docs, 그리고 git commit -am &quot;Fix URI encoding examples in String docs&quot;. 파일 두 개, 여덟 줄입니다.  그다음 (영상에서는 말로만 설명합니다) - GitHub 에서 godotengine/godot 를 내 계정으로 포크하고, 가지를 올린 다음(git push), 풀 리퀘스트를 엽니다. - 설명에는 무엇이 틀렸고 어떻게 확인했는지를 적습니다. - 그 전에 저장소의 CONTRIBUTING.md 를 꼭 읽습니다. AI 에이전트가 올리는 기여는 그 사실을 밝히도록 정해져 있습니다.  알아 둘 점 - 이 영상은 커밋까지입니다. 풀 리퀘스트는 실제로 올리지 않았습니다. - 이 문제는 4.7.2 와 master 가지에 모두 남아 있는 것을 2026년 12월 11일에 확인했습니다. 나중에는 이미 고쳐져 있을 수 있습니다. - 찾은 방법: 클래스 문서의 Prints 예제 231개를 4.7.2 에서 실제로 돌려서, 적힌 결과와 견줬습니다. - doc/translations 의 번역 파일에도 같은 글자가 있습니다. 번역 파일은 번역 사이트에서 따로 맞춰지므로 손대지 않았습니다. - 영상에서는 엔진 소스의 doc/classes 폴더를 Godot 프로젝트로 열어서, XML 파일을 스크립트 편집기에서 고쳤습니다. 보통은 쓰던 코드 편집기로 고칩니다. - 엔진 소스를 받아 한 번 빌드해 둔 상태에서 시작합니다 (97편).">
+<style>
+:root { --bg: #f6f7fa; --card: #ffffff; --text: #171b24; --muted: #5b6577; --rule: #e1e5ec; --accent: #9a6c00; --button: #171b24; --button-text: #ffffff; --code: #eef1f6; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #0b0f16; --card: #141a24; --text: #e7ebf2; --muted: #9aa5b8; --rule: #232b38; --accent: #ffd54d; --button: #ffd54d; --button-text: #171b24; --code: #0f141d; }
+}
+* { box-sizing: border-box; }
+img { max-width: 100%; height: auto; }
+html, body { overflow-x: hidden; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.7 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans KR", sans-serif; word-break: keep-all; }
+main { max-width: 760px; margin: 0 auto; padding: 48px 16px 64px; }
+header h1 { font-size: 2rem; margin: 0; letter-spacing: -0.01em; }
+header p { color: var(--muted); margin: 4px 0 0; }
+h2 { font-size: 1.15rem; margin: 36px 0 12px; }
+.ep { display: flex; gap: 16px; background: var(--card); border: 1px solid var(--rule); border-radius: 14px; padding: 14px; align-items: flex-start; }
+.ep + .ep { margin-top: 14px; }
+.ep img { width: 200px; flex: none; border-radius: 8px; display: block; }
+.ep > div { min-width: 0; flex: 1; }
+.ep h3 { margin: 0 0 4px; font-size: 1.05rem; }
+.ep p { margin: 0 0 10px; color: var(--muted); font-size: 0.95rem; }
+.links { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.button { display: inline-block; padding: 8px 14px; border-radius: 8px; background: var(--button); color: var(--button-text); text-decoration: none; font-weight: 600; }
+.soon { color: var(--muted); font-size: 0.9rem; }
+a { color: var(--accent); }
+pre { background: var(--code); border: 1px solid var(--rule); border-radius: 10px; padding: 14px; overflow-x: auto; font: 13px/1.55 ui-monospace, "Cascadia Mono", Consolas, monospace; tab-size: 4; }
+ol { padding-left: 1.3em; }
+.hero { border-radius: 14px; border: 1px solid var(--rule); display: block; }
+footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--rule); color: var(--muted); font-size: 0.9rem; }
+@media (max-width: 520px) { .ep { flex-direction: column; } .ep img { width: 100%; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <p><a href="../">← Godot화 편 목록</a></p>
+    <h1>엔진 고치기: 틀린 곳을 찾아 고치고 커밋하기</h1>
+    <p>Godot 최고난도 99</p>
+  </header>
+  <p><img class="hero" src="thumb.jpg" width="1280" height="720" alt=""></p>
+  <p>Godot 의 도움말에 틀린 예제가 하나 있습니다. String.uri_encode 의 예제에 적힌 결과는 Godot%20Engine%3%docs 인데, 실제로 돌리면 Godot%20Engine%3Adocs 가 나옵니다 (콜론은 %3A 입니다). 엔진 소스에서 그 줄을 찾아 고치고, 다시 빌드해서 확인하고, 커밋합니다.<br><br>순서<br>1. 문제를 보여 주는 작은 예제를 만든다: 문서에 적힌 결과와 실제 결과를 나란히 적는 씬 (check.gd).<br>2. 원본을 찾는다: git grep -c &quot;%3%docs&quot; doc/classes. 도움말의 원본은 doc/classes 의 XML 파일입니다. String.xml 과 StringName.xml 에 네 줄씩 있습니다.<br>3. 고친다: 두 파일에서 %3%docs 를 %3Adocs 로 모두 바꿉니다.<br>4. 같은 예제로 확인한다. 엔진을 다시 빌드하면(scons platform=windows) 에디터의 도움말에도 고친 내용이 들어갑니다.<br>5. 커밋한다: git switch -c fix-uri-docs, 그리고 git commit -am &quot;Fix URI encoding examples in String docs&quot;. 파일 두 개, 여덟 줄입니다.<br><br>그다음 (영상에서는 말로만 설명합니다)<br>- GitHub 에서 godotengine/godot 를 내 계정으로 포크하고, 가지를 올린 다음(git push), 풀 리퀘스트를 엽니다.<br>- 설명에는 무엇이 틀렸고 어떻게 확인했는지를 적습니다.<br>- 그 전에 저장소의 CONTRIBUTING.md 를 꼭 읽습니다. AI 에이전트가 올리는 기여는 그 사실을 밝히도록 정해져 있습니다.<br><br>알아 둘 점<br>- 이 영상은 커밋까지입니다. 풀 리퀘스트는 실제로 올리지 않았습니다.<br>- 이 문제는 4.7.2 와 master 가지에 모두 남아 있는 것을 2026년 12월 11일에 확인했습니다. 나중에는 이미 고쳐져 있을 수 있습니다.<br>- 찾은 방법: 클래스 문서의 Prints 예제 231개를 4.7.2 에서 실제로 돌려서, 적힌 결과와 견줬습니다.<br>- doc/translations 의 번역 파일에도 같은 글자가 있습니다. 번역 파일은 번역 사이트에서 따로 맞춰지므로 손대지 않았습니다.<br>- 영상에서는 엔진 소스의 doc/classes 폴더를 Godot 프로젝트로 열어서, XML 파일을 스크립트 편집기에서 고쳤습니다. 보통은 쓰던 코드 편집기로 고칩니다.<br>- 엔진 소스를 받아 한 번 빌드해 둔 상태에서 시작합니다 (97편).</p>
+  <div class="links">
+    <a class="button" href="099-start.zip" download>시작 프로젝트 받기 (.zip)</a>
+    <span class="soon">영상은 곧 공개됩니다</span>
+  </div>
+  <h2>여는 방법</h2>
+  <ol>
+    <li>받은 파일의 압축을 풉니다.</li>
+    <li>Godot 4.7.2을 켜고, 프로젝트 매니저에서 "가져오기"를 누릅니다.</li>
+    <li>압축을 푼 폴더 안의 <code>project.godot</code>을 고릅니다.</li>
+    <li>에디터가 열리면 영상을 처음부터 따라 합니다.</li>
+  </ol>
+  <p><b>시작 프로젝트</b>는 영상이 시작할 때의 상태입니다. 영상에서 쓰는 그림과 미리 만들어 둔 씬이 들어 있어서, 이것을 열면 영상을 그대로 따라 할 수 있습니다. 확인용 씬입니다 (check.tscn, check.gd, project.godot). 엔진 소스의 doc/classes 폴더에 넣고 그 폴더를 Godot 프로젝트로 열면, String.xml 의 예제에 적힌 결과와 실제 결과를 나란히 보여 줍니다. 완성본에는 고친 String.xml, StringName.xml 과 패치 파일(fix-uri-docs.patch)이 들어 있습니다. 엔진 소스는 들어 있지 않습니다.</p>
+
+
+  <footer>Godot화는 Godot 재단과 관계없는 비공식 채널입니다. 기준 버전: Godot 4.7.2</footer>
+</main>
+</body>
+</html>
