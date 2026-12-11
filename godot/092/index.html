@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>컴퓨트 셰이더 2: 보이드 백만 마리, 물고기 떼처럼 움직이는 점 | Godot 최고난도 92</title>
+<meta name="description" content="점 하나가 물고기 한 마리입니다. 컴퓨트 셰이더로 보이드 백만 마리를 60프레임으로 움직입니다. 보이드의 규칙은 세 가지입니다: 이웃들의 가운데로 모이고, 이웃들과 방향을 맞추고, 너무 가까운 이웃에게서는 멀어집니다. 영상에서는 이 세 줄을 GLSL 로 쓰고, 만 마리를 백만 마리로 바꿉니다.  백만 마리가 서로를 다 보면 계산이 너무 많아서, 화면을 칸으로 나누고 칸마다 누가 있는지 적어 둔 다음, 자기 칸과 둘레 여덟 칸만 봅니다.  프레임마다 도는 컴퓨트 셰이더 셋 (준비물 스크립트 main_base.gd) - FADE: 화면을 조금 어둡게 (지나간 자리에 꼬리가 남습니다) - COUNT_UP: 칸마다 누가 있는지 적기 (atomicAdd) - MOVE: 이웃을 모으고, 규칙대로 움직이고, 화면에 점 찍기  알아 둘 점 - 재 본 값: 백만 마리 60프레임 (RTX 5060 Ti). 컴퓨터마다 다릅니다. - 칸 하나에 번호를 16개까지만 적습니다. 넘치는 이웃은 그 프레임에 보이지 않습니다. - 이번에는 엔진이 쓰는 장치(RenderingServer.get_rendering_device)를 써서, 계산한 그림을 받아 오지 않고 바로 화면에 올립니다 (Texture2DRD).">
+<style>
+:root { --bg: #f6f7fa; --card: #ffffff; --text: #171b24; --muted: #5b6577; --rule: #e1e5ec; --accent: #9a6c00; --button: #171b24; --button-text: #ffffff; --code: #eef1f6; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #0b0f16; --card: #141a24; --text: #e7ebf2; --muted: #9aa5b8; --rule: #232b38; --accent: #ffd54d; --button: #ffd54d; --button-text: #171b24; --code: #0f141d; }
+}
+* { box-sizing: border-box; }
+img { max-width: 100%; height: auto; }
+html, body { overflow-x: hidden; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.7 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans KR", sans-serif; word-break: keep-all; }
+main { max-width: 760px; margin: 0 auto; padding: 48px 16px 64px; }
+header h1 { font-size: 2rem; margin: 0; letter-spacing: -0.01em; }
+header p { color: var(--muted); margin: 4px 0 0; }
+h2 { font-size: 1.15rem; margin: 36px 0 12px; }
+.ep { display: flex; gap: 16px; background: var(--card); border: 1px solid var(--rule); border-radius: 14px; padding: 14px; align-items: flex-start; }
+.ep + .ep { margin-top: 14px; }
+.ep img { width: 200px; flex: none; border-radius: 8px; display: block; }
+.ep > div { min-width: 0; flex: 1; }
+.ep h3 { margin: 0 0 4px; font-size: 1.05rem; }
+.ep p { margin: 0 0 10px; color: var(--muted); font-size: 0.95rem; }
+.links { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.button { display: inline-block; padding: 8px 14px; border-radius: 8px; background: var(--button); color: var(--button-text); text-decoration: none; font-weight: 600; }
+.soon { color: var(--muted); font-size: 0.9rem; }
+a { color: var(--accent); }
+pre { background: var(--code); border: 1px solid var(--rule); border-radius: 10px; padding: 14px; overflow-x: auto; font: 13px/1.55 ui-monospace, "Cascadia Mono", Consolas, monospace; tab-size: 4; }
+ol { padding-left: 1.3em; }
+.hero { border-radius: 14px; border: 1px solid var(--rule); display: block; }
+footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--rule); color: var(--muted); font-size: 0.9rem; }
+@media (max-width: 520px) { .ep { flex-direction: column; } .ep img { width: 100%; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <p><a href="../">← Godot화 편 목록</a></p>
+    <h1>컴퓨트 셰이더 2: 보이드 백만 마리, 물고기 떼처럼 움직이는 점</h1>
+    <p>Godot 최고난도 92</p>
+  </header>
+  <p><img class="hero" src="thumb.jpg" width="1280" height="720" alt=""></p>
+  <p>점 하나가 물고기 한 마리입니다. 컴퓨트 셰이더로 보이드 백만 마리를 60프레임으로 움직입니다.<br>보이드의 규칙은 세 가지입니다: 이웃들의 가운데로 모이고, 이웃들과 방향을 맞추고, 너무 가까운 이웃에게서는 멀어집니다. 영상에서는 이 세 줄을 GLSL 로 쓰고, 만 마리를 백만 마리로 바꿉니다.<br><br>백만 마리가 서로를 다 보면 계산이 너무 많아서, 화면을 칸으로 나누고 칸마다 누가 있는지 적어 둔 다음, 자기 칸과 둘레 여덟 칸만 봅니다.<br><br>프레임마다 도는 컴퓨트 셰이더 셋 (준비물 스크립트 main_base.gd)<br>- FADE: 화면을 조금 어둡게 (지나간 자리에 꼬리가 남습니다)<br>- COUNT_UP: 칸마다 누가 있는지 적기 (atomicAdd)<br>- MOVE: 이웃을 모으고, 규칙대로 움직이고, 화면에 점 찍기<br><br>알아 둘 점<br>- 재 본 값: 백만 마리 60프레임 (RTX 5060 Ti). 컴퓨터마다 다릅니다.<br>- 칸 하나에 번호를 16개까지만 적습니다. 넘치는 이웃은 그 프레임에 보이지 않습니다.<br>- 이번에는 엔진이 쓰는 장치(RenderingServer.get_rendering_device)를 써서, 계산한 그림을 받아 오지 않고 바로 화면에 올립니다 (Texture2DRD).</p>
+  <div class="links">
+    <a class="button" href="092-start.zip" download>시작 프로젝트 받기 (.zip)</a>
+    <span class="soon">영상은 곧 공개됩니다</span>
+  </div>
+  <h2>여는 방법</h2>
+  <ol>
+    <li>받은 파일의 압축을 풉니다.</li>
+    <li>Godot 4.7.2을 켜고, 프로젝트 매니저에서 "가져오기"를 누릅니다.</li>
+    <li>압축을 푼 폴더 안의 <code>project.godot</code>을 고릅니다.</li>
+    <li>에디터가 열리면 영상을 처음부터 따라 합니다.</li>
+  </ol>
+  <p><b>시작 프로젝트</b>는 영상이 시작할 때의 상태입니다. 영상에서 쓰는 그림과 미리 만들어 둔 씬이 들어 있어서, 이것을 열면 영상을 그대로 따라 할 수 있습니다. 새 프로젝트입니다. 그림을 올릴 씬(main.tscn), 준비물 스크립트 main_base.gd (컴퓨트 셰이더 셋 FADE, COUNT_UP, MOVE 와, 버퍼를 만들고 프레임마다 돌리고 끝날 때 지우는 코드), 그리고 만 마리에 규칙이 비어 있는 main.gd 가 들어 있습니다. 규칙 세 줄과 백만 마리는 영상에서 씁니다.</p>
+
+
+  <footer>Godot화는 Godot 재단과 관계없는 비공식 채널입니다. 기준 버전: Godot 4.7.2</footer>
+</main>
+</body>
+</html>
